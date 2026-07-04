@@ -16,9 +16,9 @@
   },
   "engines": {
     "node": ">=20"
-  }
-  ,
+  },
   "dependencies": {
+    "sqlite3": "^6.0.1",
     "uuid": "^9.0.0"
   }
 }

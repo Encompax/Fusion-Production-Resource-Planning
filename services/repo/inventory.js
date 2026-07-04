@@ -25,3 +25,23 @@ async function listAll() {
 }
 
 module.exports = { addInventory, totalAvailable, listAll };
+
+// consume quantity from inventory (FIFO). Returns amount actually consumed.
+async function consumeInventory(sku, quantity) {
+  let remaining = quantity;
+  const rows = await all('SELECT id, quantity FROM inventory WHERE sku = ? ORDER BY receivedAt ASC', [sku]);
+  for (const r of rows) {
+    if (remaining <= 0) break;
+    const take = Math.min(remaining, r.quantity);
+    const newQty = r.quantity - take;
+    if (newQty > 0) {
+      await run('UPDATE inventory SET quantity = ? WHERE id = ?', [newQty, r.id]);
+    } else {
+      await run('DELETE FROM inventory WHERE id = ?', [r.id]);
+    }
+    remaining -= take;
+  }
+  return quantity - remaining;
+}
+
+module.exports.consumeInventory = consumeInventory;

@@ -124,6 +124,64 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Create work order
+  if (parsed.pathname === '/api/workorder' && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      if (!body.productId || !body.quantity) throw new Error('productId and quantity required');
+      const wo = await require('../../services/repo/workorders').createWorkOrder(body.productId, body.quantity, body.dueDate);
+      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(wo));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'invalid workorder', details: String(err) }));
+    }
+    return;
+  }
+
+  // Execute work order (consume inventory and adjust reservations)
+  if (parsed.pathname.startsWith('/api/workorder/') && parsed.pathname.endsWith('/execute') && req.method === 'POST') {
+    try {
+      const parts = parsed.pathname.split('/');
+      const id = parts[2];
+      const workorders = require('../../services/repo/workorders');
+      const wo = await workorders.getWorkOrder(id);
+      if (!wo) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'workorder not found' }));
+        return;
+      }
+
+      // perform consumption
+      const bom = await BomRepo.getBom(wo.productId);
+      if (!bom) throw new Error('BOM missing for product');
+      const InventoryRepo = require('../../services/repo/inventory');
+      const Reservations = require('../../services/repo/reservations');
+
+      const consumption = [];
+      for (const comp of bom.components) {
+        const requiredQty = comp.quantity * wo.quantity;
+        // first consume reserved quantities for this work order
+        const remainingToConsumeFromReservations = await Reservations.consumeReserved(comp.sku, wo.productId, requiredQty);
+        const remainingNeeded = remainingToConsumeFromReservations;
+        let consumed = 0;
+        if (remainingNeeded > 0) {
+          const actually = await InventoryRepo.consumeInventory(comp.sku, remainingNeeded);
+          consumed = actually;
+        }
+        consumption.push({ sku: comp.sku, required: requiredQty, consumed });
+      }
+
+      await workorders.setStatus(id, 'executed');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ id, consumption }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'execution failed', details: String(err) }));
+    }
+    return;
+  }
+
   res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify({ error: 'Not found' }));
 });
