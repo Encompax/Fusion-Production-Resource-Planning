@@ -25,6 +25,7 @@ function parseBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const parsed = url.parse(req.url, true);
+  console.log('REQ', req.method, parsed.pathname);
 
   if (parsed.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
