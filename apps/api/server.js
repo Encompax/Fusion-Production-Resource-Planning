@@ -141,10 +141,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Execute work order (consume inventory and adjust reservations)
-  if (parsed.pathname.startsWith('/api/workorder/') && parsed.pathname.endsWith('/execute') && req.method === 'POST') {
+  const workOrderExecMatch = parsed.pathname.match(/^\/api\/workorder\/([^\/]+)\/execute\/?$/);
+  if (workOrderExecMatch && req.method === 'POST') {
     try {
-      const parts = parsed.pathname.split('/');
-      const id = parts[3];
+      const id = workOrderExecMatch[1];
       const workorders = require('../../services/repo/workorders');
       const wo = await workorders.getWorkOrder(id);
       if (!wo) {
