@@ -180,6 +180,44 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Reservations management
+  if (parsed.pathname === '/api/reservations' && req.method === 'GET') {
+    const Reservations = require('../../services/repo/reservations');
+    const list = await Reservations.listReservations();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ reservations: list }));
+    return;
+  }
+
+  if (parsed.pathname === '/api/reservations/expire' && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const Reservations = require('../../services/repo/reservations');
+      const expired = await Reservations.expireReservations(body.olderThanMs);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ expired }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'expire error', details: String(err) }));
+    }
+    return;
+  }
+
+  const releaseMatch = parsed.pathname.match(/^\/api\/reservations\/([^\/]+)\/?$/);
+  if (releaseMatch && req.method === 'DELETE') {
+    try {
+      const id = releaseMatch[1];
+      const Reservations = require('../../services/repo/reservations');
+      await Reservations.releaseReservation(id);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ released: id }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'release error', details: String(err) }));
+    }
+    return;
+  }
+
   res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify({ error: 'Not found' }));
 });
