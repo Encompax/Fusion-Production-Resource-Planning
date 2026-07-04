@@ -1,0 +1,20 @@
+{
+  "name": "fusion-production-resource-planning",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An MRP/ERP hybrid platform with an embedded governance-aware agent.",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "start": "node apps/api/server.js",
+    "dev:api": "node apps/api/server.js",
+    "dev:web": "node apps/web/server.js",
+    "build": "echo \"No build step configured yet.\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
