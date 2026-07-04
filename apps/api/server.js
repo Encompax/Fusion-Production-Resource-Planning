@@ -163,15 +163,11 @@ const server = http.createServer(async (req, res) => {
       const consumption = [];
       for (const comp of bom.components) {
         const requiredQty = comp.quantity * wo.quantity;
-        // first consume reserved quantities for this work order
-        const remainingToConsumeFromReservations = await Reservations.consumeReserved(comp.sku, wo.productId, requiredQty);
-        const remainingNeeded = remainingToConsumeFromReservations;
-        let consumed = 0;
-        if (remainingNeeded > 0) {
-          const actually = await InventoryRepo.consumeInventory(comp.sku, remainingNeeded);
-          consumed = actually;
-        }
-        consumption.push({ sku: comp.sku, required: requiredQty, consumed });
+        // consume from inventory (will take from FIFO receipts)
+        const actuallyConsumed = await InventoryRepo.consumeInventory(comp.sku, requiredQty);
+        // reduce reservations associated with this product/workorder by the consumed amount
+        await Reservations.consumeReserved(comp.sku, wo.productId, actuallyConsumed);
+        consumption.push({ sku: comp.sku, required: requiredQty, consumed: actuallyConsumed });
       }
 
       await workorders.setStatus(id, 'executed');
