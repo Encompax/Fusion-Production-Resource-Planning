@@ -57,15 +57,16 @@ const server = http.createServer(async (req, res) => {
 
   // Inventory endpoints
   if (parsed.pathname === '/api/inventory' && req.method === 'GET') {
+    const items = await Inventory.listAll();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ items: Inventory.list() }));
+    res.end(JSON.stringify({ items }));
     return;
   }
 
   if (parsed.pathname === '/api/inventory/receive' && req.method === 'POST') {
     try {
       const body = await parseBody(req);
-      const item = Inventory.receive(body);
+      const item = await Inventory.addInventory(body);
       res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ received: item }));
     } catch (err) {
@@ -114,7 +115,7 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === '/api/schedule' && req.method === 'POST') {
     try {
       const body = await parseBody(req);
-      const plan = Scheduler.plan(body);
+      const plan = await Scheduler.plan(body);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ plan }));
     } catch (err) {
