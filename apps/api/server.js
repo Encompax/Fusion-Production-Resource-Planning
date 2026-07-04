@@ -25,7 +25,6 @@ function parseBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const parsed = url.parse(req.url, true);
-  console.log('REQ', req.method, parsed.pathname);
 
   if (parsed.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -163,11 +162,26 @@ const server = http.createServer(async (req, res) => {
       const consumption = [];
       for (const comp of bom.components) {
         const requiredQty = comp.quantity * wo.quantity;
-        // consume from inventory (will take from FIFO receipts)
-        const actuallyConsumed = await InventoryRepo.consumeInventory(comp.sku, requiredQty);
-        // reduce reservations associated with this product/workorder by the consumed amount
-        await Reservations.consumeReserved(comp.sku, wo.productId, actuallyConsumed);
-        consumption.push({ sku: comp.sku, required: requiredQty, consumed: actuallyConsumed });
+        const reservedRows = await Reservations.listReservationsForProduct(comp.sku, wo.productId);
+        let remainingToConsume = requiredQty;
+        let consumed = 0;
+
+        for (const reservation of reservedRows) {
+          if (remainingToConsume <= 0 || !reservation.inventoryId) break;
+          const takeFromReceipt = Math.min(remainingToConsume, reservation.quantity);
+          const consumedFromReceipt = await InventoryRepo.consumeInventory(comp.sku, takeFromReceipt, [reservation.inventoryId]);
+          await Reservations.consumeReserved(comp.sku, wo.productId, consumedFromReceipt, reservation.inventoryId);
+          remainingToConsume -= consumedFromReceipt;
+          consumed += consumedFromReceipt;
+        }
+
+        if (remainingToConsume > 0) {
+          const fallbackConsumed = await InventoryRepo.consumeInventory(comp.sku, remainingToConsume);
+          await Reservations.consumeReserved(comp.sku, wo.productId, fallbackConsumed);
+          consumed += fallbackConsumed;
+        }
+
+        consumption.push({ sku: comp.sku, required: requiredQty, consumed });
       }
 
       await workorders.setStatus(id, 'executed');
@@ -184,7 +198,6 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === '/api/reservations' && req.method === 'GET') {
     const Reservations = require('../../services/repo/reservations');
     const list = await Reservations.listReservations();
-    console.log('LIST RES', list.length);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ reservations: list }));
     return;

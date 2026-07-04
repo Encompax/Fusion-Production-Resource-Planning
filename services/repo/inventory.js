@@ -1,4 +1,4 @@
-const { run, all, get } = require('../db');
+const { run, all } = require('../db');
 const { v4: uuidv4 } = require('uuid');
 
 async function addInventory(item) {
@@ -24,13 +24,14 @@ async function listAll() {
   return all('SELECT * FROM inventory ORDER BY receivedAt DESC', []);
 }
 
-module.exports = { addInventory, totalAvailable, listAll };
-
-// consume quantity from inventory (FIFO). Returns amount actually consumed.
-async function consumeInventory(sku, quantity) {
+async function consumeInventory(sku, quantity, preferredInventoryIds = []) {
   let remaining = quantity;
   const rows = await all('SELECT id, quantity FROM inventory WHERE sku = ? ORDER BY receivedAt ASC', [sku]);
-  for (const r of rows) {
+  const orderedRows = preferredInventoryIds.length
+    ? rows.filter((row) => preferredInventoryIds.includes(row.id)).concat(rows.filter((row) => !preferredInventoryIds.includes(row.id)))
+    : rows;
+
+  for (const r of orderedRows) {
     if (remaining <= 0) break;
     const take = Math.min(remaining, r.quantity);
     const newQty = r.quantity - take;
@@ -44,4 +45,4 @@ async function consumeInventory(sku, quantity) {
   return quantity - remaining;
 }
 
-module.exports.consumeInventory = consumeInventory;
+module.exports = { addInventory, totalAvailable, listAll, consumeInventory };

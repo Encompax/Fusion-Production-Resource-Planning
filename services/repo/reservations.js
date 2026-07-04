@@ -1,15 +1,21 @@
 const { run, all } = require('../db');
 const { v4: uuidv4 } = require('uuid');
 
-async function createReservation(sku, quantity, productId) {
+async function createReservation(inventoryId, sku, quantity, productId) {
   const id = uuidv4();
   const createdAt = new Date().toISOString();
-  await run('INSERT INTO reservations (id, sku, quantity, productId, createdAt) VALUES (?,?,?,?,?)', [id, sku, quantity, productId || null, createdAt]);
-  return { id, sku, quantity, productId, createdAt };
+  await run('INSERT INTO reservations (id, inventoryId, sku, quantity, productId, createdAt) VALUES (?,?,?,?,?,?)', [id, inventoryId || null, sku, quantity, productId || null, createdAt]);
+  return { id, inventoryId, sku, quantity, productId, createdAt };
 }
 
-async function totalReserved(sku) {
+async function totalReservedForSku(sku) {
   const rows = await all('SELECT SUM(quantity) as total FROM reservations WHERE sku = ?', [sku]);
+  const total = rows && rows[0] && rows[0].total ? rows[0].total : 0;
+  return total;
+}
+
+async function totalReservedForInventory(inventoryId) {
+  const rows = await all('SELECT SUM(quantity) as total FROM reservations WHERE inventoryId = ?', [inventoryId]);
   const total = rows && rows[0] && rows[0].total ? rows[0].total : 0;
   return total;
 }
@@ -17,6 +23,10 @@ async function totalReserved(sku) {
 async function listReservations(sku) {
   if (sku) return all('SELECT * FROM reservations WHERE sku = ? ORDER BY createdAt ASC', [sku]);
   return all('SELECT * FROM reservations ORDER BY createdAt ASC', []);
+}
+
+async function listReservationsForProduct(sku, productId) {
+  return all('SELECT * FROM reservations WHERE sku = ? AND productId = ? ORDER BY createdAt ASC', [sku, productId]);
 }
 
 async function releaseReservation(id) {
@@ -30,10 +40,11 @@ async function expireReservations(olderThanMs) {
   return rows.length;
 }
 
-// reduce reservation quantity for (sku, productId) by amount; delete if <=0
-async function consumeReserved(sku, productId, amount) {
-  // iterate reservations oldest-first
-  const rows = await all('SELECT id, quantity FROM reservations WHERE sku = ? AND productId = ? ORDER BY createdAt ASC', [sku, productId]);
+async function consumeReserved(sku, productId, amount, inventoryId = null) {
+  const rows = await all(
+    'SELECT id, quantity FROM reservations WHERE sku = ? AND productId = ? AND (? IS NULL OR inventoryId = ?) ORDER BY createdAt ASC',
+    [sku, productId, inventoryId, inventoryId]
+  );
   let remaining = amount;
   for (const r of rows) {
     if (remaining <= 0) break;
@@ -47,7 +58,7 @@ async function consumeReserved(sku, productId, amount) {
       await run('DELETE FROM reservations WHERE id = ?', [r.id]);
     }
   }
-  return remaining; // amount still unreduced (0 means fully consumed)
+  return remaining;
 }
 
-module.exports = { createReservation, totalReserved, listReservations, releaseReservation, expireReservations, consumeReserved };
+module.exports = { createReservation, totalReservedForSku, totalReservedForInventory, listReservations, listReservationsForProduct, releaseReservation, expireReservations, consumeReserved };

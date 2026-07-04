@@ -65,6 +65,13 @@ async function init() {
     createdAt TEXT
   )`);
 
+  // ensure reservations has inventoryId column for tying reservations to receipts
+  const cols = await all("PRAGMA table_info('reservations')");
+  const hasInventoryId = cols && cols.find(c => c && c.name === 'inventoryId');
+  if (!hasInventoryId) {
+    await run('ALTER TABLE reservations ADD COLUMN inventoryId TEXT');
+  }
+
   await run(`CREATE TABLE IF NOT EXISTS work_orders (
     id TEXT PRIMARY KEY,
     productId TEXT,

@@ -18,20 +18,21 @@ async function plan(request) {
 
   for (const comp of bom.components) {
     const requiredQty = comp.quantity * request.quantity;
-    const available = await InventoryRepo.totalAvailable(comp.sku);
-    const reserved = await Reservations.totalReserved(comp.sku);
-    const free = Math.max(0, available - reserved);
-    if (free >= requiredQty) {
-      // reserve full
-      await Reservations.createReservation(comp.sku, requiredQty, request.productId);
-      needed.push({ sku: comp.sku, reserved: requiredQty });
-    } else if (free > 0) {
-      // partially reserve
-      await Reservations.createReservation(comp.sku, free, request.productId);
-      needed.push({ sku: comp.sku, reserved: free });
-      shortages.push({ sku: comp.sku, required: requiredQty, missing: requiredQty - free });
-    } else {
-      shortages.push({ sku: comp.sku, required: requiredQty, missing: requiredQty });
+    // iterate inventory receipts to reserve from specific receipts
+    const receipts = await InventoryRepo.listAll();
+    let remaining = requiredQty;
+    for (const r of receipts.filter(x => x.sku === comp.sku)) {
+      if (remaining <= 0) break;
+      const reservedForReceipt = await Reservations.totalReservedForInventory(r.id);
+      const free = Math.max(0, r.quantity - reservedForReceipt);
+      if (free <= 0) continue;
+      const take = Math.min(free, remaining);
+      await Reservations.createReservation(r.id, comp.sku, take, request.productId);
+      needed.push({ sku: comp.sku, inventoryId: r.id, reserved: take });
+      remaining -= take;
+    }
+    if (remaining > 0) {
+      shortages.push({ sku: comp.sku, required: requiredQty, missing: remaining });
     }
   }
 
