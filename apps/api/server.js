@@ -1,8 +1,10 @@
 const http = require('http');
 const url = require('url');
 const shared = require('../../packages/shared');
-const Inventory = require('../../services/inventory');
+const Inventory = require('../../services/repo/inventory');
 const Scheduler = require('../../services/scheduler');
+const BomRepo = require('../../services/repo/bom');
+const DB = require('../../services/db');
 
 const port = process.env.PORT || 3001;
 
@@ -76,17 +78,35 @@ const server = http.createServer(async (req, res) => {
   // BOM lookup (sample)
   if (parsed.pathname.startsWith('/api/bom') && req.method === 'GET') {
     const parts = parsed.pathname.split('/');
-    const productId = parts[3] || 'demo-product';
-    // sample BOM - in future read from storage
-    const bom = {
-      productId,
-      components: [
-        { sku: 'RM-STEEL-001', quantity: 3 },
-        { sku: 'RM-PLASTIC-02', quantity: 2 }
-      ]
-    };
+    const productId = parts[3];
+    if (!productId) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'productId required' }));
+      return;
+    }
+    const bom = await BomRepo.getBom(productId);
+    if (!bom) {
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'bom not found' }));
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(bom));
+    return;
+  }
+
+  // Create BOM
+  if (parsed.pathname === '/api/bom' && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      if (!body.productId || !Array.isArray(body.components)) throw new Error('productId and components required');
+      const bom = await BomRepo.createBom(body.productId, body.components);
+      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(bom));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'invalid bom', details: String(err) }));
+    }
     return;
   }
 

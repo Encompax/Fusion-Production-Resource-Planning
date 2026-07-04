@@ -17,4 +17,8 @@
   "engines": {
     "node": ">=20"
   }
+  ,
+  "dependencies": {
+    "uuid": "^9.0.0"
+  }
 }
