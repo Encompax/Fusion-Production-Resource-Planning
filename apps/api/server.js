@@ -184,6 +184,7 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === '/api/reservations' && req.method === 'GET') {
     const Reservations = require('../../services/repo/reservations');
     const list = await Reservations.listReservations();
+    console.log('LIST RES', list.length);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ reservations: list }));
     return;
