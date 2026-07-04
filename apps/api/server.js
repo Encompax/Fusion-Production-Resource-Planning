@@ -144,7 +144,7 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname.startsWith('/api/workorder/') && parsed.pathname.endsWith('/execute') && req.method === 'POST') {
     try {
       const parts = parsed.pathname.split('/');
-      const id = parts[2];
+      const id = parts[3];
       const workorders = require('../../services/repo/workorders');
       const wo = await workorders.getWorkOrder(id);
       if (!wo) {
