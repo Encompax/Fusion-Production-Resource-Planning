@@ -14,7 +14,7 @@ Fusion Production Resource Planning is the initial architecture for an MRP/ERP h
 - services/agent: embedded agent service for user-to-platform communications
 - packages/shared: shared domain contracts and constants
 - docs: architecture and implementation notes
-
+This repository contains the Fusion module focused on inventory intake, BOM resolution, and scheduling for production or picking runs. See [docs/module-design.md](docs/module-design.md) for the module design and flows.
 ## Quick start
 
 1. Install Node.js 20+
