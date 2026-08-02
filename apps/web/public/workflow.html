@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion Workflow Desk | Encompax</title>
+  <meta
+    name="description"
+    content="Fusion operator workflow desk for governed material intake, BOM setup, planning review, reservations, and work-order posture."
+  />
+  <link rel="icon" href="https://www.encompax.com/assets/logo/favicon.ico" />
+  <link rel="shortcut icon" href="https://www.encompax.com/assets/logo/favicon.ico" />
+  <link rel="stylesheet" href="assets/css/fusion-launch.css?v=20260712-shell" />
+  <link rel="stylesheet" href="assets/css/fusion-workflow.css?v=20260712-workflow" />
+</head>
+<body>
+  <header class="federation-header">
+    <div class="shell-container header-row">
+      <div class="brand-cluster">
+        <a class="brand-lockup" href="https://www.encompax.com/" aria-label="Encompax public site">
+          <img
+            class="brand-logo"
+            src="https://www.encompax.com/assets/logo/encompax-logo-master.svg"
+            alt="Encompax logo"
+          />
+          <div>
+            <span class="brand-kicker">Encompax federation shell</span>
+            <strong>Encompax</strong>
+          </div>
+        </a>
+        <div class="module-identity">
+          <span class="module-eyebrow">Production planning module</span>
+          <strong>Fusion workflow desk</strong>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <label class="shell-search" for="shellSearch">
+          <span class="shell-search-label">Search workflows, readiness, or support</span>
+          <input id="shellSearch" type="search" placeholder="Search Fusion workflow desk" />
+        </label>
+        <nav class="utility-links" aria-label="Fusion utility navigation">
+          <a href="/">Module</a>
+          <a href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Workspace</a>
+          <a href="https://www.encompax.com/resources.html">Resources</a>
+          <a href="https://www.encompax.com/help.html">Help</a>
+          <span class="user-greeting" id="userGreeting">Hello, operator</span>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell-main">
+    <section class="hero shell-container workflow-hero">
+      <div class="hero-copy">
+        <p class="section-kicker">Operator workflow desk</p>
+        <h1>Receive material, define structure, plan demand, and control release from one governed production desk.</h1>
+        <p class="hero-body">
+          This is the first serious Fusion workflow lane. It turns the current repo capabilities into an operator-facing
+          surface for inventory intake, BOM coordination, planning review, reservation visibility, and work-order posture.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Open Encompax workspace</a>
+          <button class="btn btn-secondary" id="refreshDeskButton" type="button">Refresh desk</button>
+        </div>
+      </div>
+      <aside class="hero-status-card">
+        <p class="card-kicker">Connectivity posture</p>
+        <h2 id="connectivityLabel">API pending</h2>
+        <ul class="status-list">
+          <li><span>Desk mode</span><strong>Material to schedule lane</strong></li>
+          <li><span>API path</span><strong id="apiBaseLabel">Detecting</strong></li>
+          <li><span>Governance posture</span><strong>Review before release exceptions</strong></li>
+          <li><span>Cross-module path</span><strong>Marengo -> Fusion -> SIL -> Iris -> Kardia</strong></li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="shell-container metrics-grid">
+      <article class="metric-card searchable-card" data-search="inventory receipts stock units">
+        <span class="metric-label">Inventory receipts</span>
+        <strong id="metricReceiptCount">0</strong>
+        <p id="metricReceiptNote">No intake activity loaded yet.</p>
+      </article>
+      <article class="metric-card searchable-card" data-search="sku coverage inventory position">
+        <span class="metric-label">Active SKUs</span>
+        <strong id="metricSkuCount">0</strong>
+        <p id="metricSkuNote">Coverage loads from saved inventory rows.</p>
+      </article>
+      <article class="metric-card searchable-card" data-search="reservations material holds">
+        <span class="metric-label">Open reservations</span>
+        <strong id="metricReservationCount">0</strong>
+        <p id="metricReservationNote">Reservation posture pending.</p>
+      </article>
+      <article class="metric-card searchable-card" data-search="work orders schedule execution">
+        <span class="metric-label">Open work orders</span>
+        <strong id="metricOpenWorkOrderCount">0</strong>
+        <p id="metricWorkOrderNote">Execution queue pending.</p>
+      </article>
+      <article class="metric-card searchable-card" data-search="marengo forecast demand signals pressure confidence">
+        <span class="metric-label">Demand signals</span>
+        <strong id="metricDemandSignalCount">0</strong>
+        <p id="metricDemandSignalNote">No cross-module demand posture loaded yet.</p>
+      </article>
+    </section>
+
+    <section class="shell-container warehouse-controls" aria-labelledby="warehouseControlHeading">
+      <div class="section-heading-row">
+        <div>
+          <p class="section-kicker">Warehouse control</p>
+          <h2 id="warehouseControlHeading">Receiving keys and put-away</h2>
+        </div>
+        <span class="pill" id="openTrkCount">0 open TRKs</span>
+      </div>
+      <div class="warehouse-control-grid">
+        <article class="panel searchable-card" data-search="locations bins zones warehouse setup">
+          <div class="panel-heading"><div><p class="section-kicker">Location master</p><h3>Add inventory location</h3></div></div>
+          <form id="locationForm" class="workflow-form compact-form">
+            <label><span>Location code</span><input name="code" required placeholder="A-01-01" autocomplete="off" /></label>
+            <label><span>Location type</span><select name="locationType" required>
+              <option value="receiving">Receiving</option><option value="reserve">Reserve storage</option>
+              <option value="pick">Pick location</option><option value="staging">Staging</option>
+              <option value="pallet_prep">Pallet prep</option><option value="qc">QC</option><option value="finished_goods">Finished goods</option>
+            </select></label>
+            <label><span>Unit capacity</span><input name="capacity" type="number" min="0" placeholder="Optional" /></label>
+            <button class="btn btn-secondary" type="submit">Add location</button>
+          </form>
+          <div class="table-shell" id="locationTable"><p class="empty-state">No inventory locations configured.</p></div>
+        </article>
+
+        <article class="panel searchable-card" data-search="temporary receiving key trk pallet upc scanner receive">
+          <div class="panel-heading"><div><p class="section-kicker">Inbound pallet</p><h3>Create Temporary Receiving Key</h3></div><span class="pill">Scanner ready</span></div>
+          <form id="trkForm" class="workflow-form compact-form">
+            <label><span>Product UPC</span><input name="upc" required inputmode="numeric" autocomplete="off" placeholder="Scan or enter UPC" /></label>
+            <label><span>SKU</span><input name="sku" required autocomplete="off" placeholder="FG-1000" /></label>
+            <label><span>Pallet quantity</span><input name="quantity" type="number" min="1" step="1" required /></label>
+            <label><span>Pallet reference</span><input name="palletReference" autocomplete="off" placeholder="Vendor pallet or ASN" /></label>
+            <label><span>Receiving location</span><input name="receivingLocation" list="warehouseLocationCodes" value="RECEIVING" required /></label>
+            <button class="btn btn-primary" type="submit">Create and print TRK</button>
+          </form>
+          <p class="form-note">USB and Bluetooth scanners that enter barcode text as a keyboard can scan directly into the focused field.</p>
+        </article>
+
+        <article class="panel searchable-card" data-search="put away trk scan destination location">
+          <div class="panel-heading"><div><p class="section-kicker">Put-away</p><h3>Scan TRK to location</h3></div></div>
+          <form id="putAwayForm" class="workflow-form compact-form">
+            <label><span>Temporary Receiving Key</span><input name="keyCode" required autocomplete="off" placeholder="Scan TRK label" /></label>
+            <label><span>Destination location</span><input name="destinationLocation" list="warehouseLocationCodes" required autocomplete="off" placeholder="Scan or select location" /></label>
+            <button class="btn btn-primary" type="submit">Complete put-away</button>
+          </form>
+          <div class="trk-label hidden" id="trkLabel" aria-live="polite">
+            <div><strong id="trkLabelCode">TRK</strong><span id="trkLabelProduct"></span><span id="trkLabelQuantity"></span></div>
+            <svg id="trkBarcode" role="img" aria-label="Temporary Receiving Key barcode"></svg>
+            <button class="btn btn-secondary no-print" type="button" id="printTrkButton">Print label</button>
+          </div>
+        </article>
+        <article class="panel searchable-card" data-search="inventory adjustment cycle count move location reason">
+          <div class="panel-heading"><div><p class="section-kicker">Inventory control</p><h3>Adjust inventory</h3></div><span class="pill warning">Reason required</span></div>
+          <form id="inventoryAdjustmentForm" class="workflow-form compact-form">
+            <label><span>Inventory receipt ID</span><input name="inventoryId" required autocomplete="off" placeholder="Select from inventory ledger" /></label>
+            <label><span>Quantity change</span><input name="quantityDelta" type="number" step="1" required placeholder="-2 or 5" /></label>
+            <label><span>Move to location</span><input name="destinationLocation" list="warehouseLocationCodes" autocomplete="off" placeholder="Optional" /></label>
+            <label><span>Adjustment reason</span><input name="reason" required autocomplete="off" placeholder="Cycle count correction" /></label>
+            <button class="btn btn-secondary" type="submit">Record adjustment</button>
+          </form>
+        </article>
+      </div>
+      <datalist id="warehouseLocationCodes"></datalist>
+      <div class="warehouse-ledger-grid">
+        <article class="panel"><div class="panel-heading"><div><p class="section-kicker">Open pallets</p><h3>TRK receiving queue</h3></div></div><div class="table-shell" id="trkTable"><p class="empty-state">No receiving keys created.</p></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="section-kicker">Traceability</p><h3>Inventory movement history</h3></div></div><div class="table-shell" id="movementTable"><p class="empty-state">No warehouse movements recorded.</p></div></article>
+      </div>
+    </section>
+
+    <section class="shell-container fulfillment-controls" aria-labelledby="fulfillmentHeading">
+      <div class="section-heading-row">
+        <div><p class="section-kicker">Order fulfillment</p><h2 id="fulfillmentHeading">Weight-ranked pallet building</h2></div>
+        <span class="pill warning" id="hvOrderCount">0 HV checks pending</span>
+      </div>
+      <div class="warehouse-ledger-grid">
+        <article class="panel searchable-card" data-search="product master weight case quantity upc high value connected data">
+          <div class="panel-heading"><div><p class="section-kicker">Connected product data</p><h3>Load SKU handling attributes</h3></div></div>
+          <form id="productImportForm" class="workflow-form">
+            <label><span>Product rows</span><textarea name="products" rows="7" required placeholder="SKU,UPC,unit weight,case quantity,high value&#10;HEAVY-01,012345678905,42,4,false&#10;HV-01,098765432109,8,2,true"></textarea></label>
+            <label><span>Source system</span><input name="sourceSystem" value="connected_product_data" required /></label>
+            <button class="btn btn-secondary" type="submit">Load product attributes</button>
+          </form>
+          <div class="table-shell" id="productTable"><p class="empty-state">No connected product attributes loaded.</p></div>
+        </article>
+
+        <article class="panel searchable-card" data-search="fulfillment order picking pallet heavy light consolidation">
+          <div class="panel-heading"><div><p class="section-kicker">Picker release</p><h3>Create pick order</h3></div><span class="pill">Heavy first</span></div>
+          <form id="fulfillmentOrderForm" class="workflow-form">
+            <label><span>Customer order ID</span><input name="externalOrderId" autocomplete="off" placeholder="ORDER-100" /></label>
+            <label><span>Order lines</span><textarea name="lines" rows="7" required placeholder="SKU,quantity&#10;HEAVY-01,4&#10;LIGHT-01,13&#10;HV-01,2"></textarea></label>
+            <button class="btn btn-primary" type="submit">Build pick sequence</button>
+          </form>
+          <p class="form-note">Pick sequence is fixed from heaviest to lightest. Light partial cases are routed to boxed-item consolidation.</p>
+        </article>
+      </div>
+      <article class="panel fulfillment-ledger">
+        <div class="panel-heading"><div><p class="section-kicker">Active fulfillment</p><h3>Pick orders and HV verification</h3></div></div>
+        <div class="table-shell" id="fulfillmentOrderTable"><p class="empty-state">No fulfillment orders created.</p></div>
+      </article>
+    </section>
+
+    <section class="shell-container workflow-grid">
+      <article class="panel searchable-card" data-search="receive material inventory intake receipts">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Lane 1</p>
+            <h2>Receive material</h2>
+          </div>
+          <span class="pill">Operator safe</span>
+        </div>
+        <form id="receiveForm" class="workflow-form">
+          <label>
+            <span>SKU</span>
+            <input name="sku" required placeholder="RM-STEEL-01" />
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input name="quantity" type="number" min="1" required placeholder="250" />
+          </label>
+          <label>
+            <span>Location</span>
+            <input name="location" placeholder="Aisle A / Dock 2" />
+          </label>
+          <button class="btn btn-primary" type="submit">Receive into inventory</button>
+        </form>
+        <p class="form-note">Use this lane for controlled receipt logging before inventory is reserved against actual demand.</p>
+      </article>
+
+      <article class="panel searchable-card" data-search="bom bill of materials product structure components">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Lane 2</p>
+            <h2>Define BOM structure</h2>
+          </div>
+          <span class="pill">Controlled setup</span>
+        </div>
+        <form id="bomForm" class="workflow-form">
+          <label>
+            <span>Product ID</span>
+            <input name="productId" required placeholder="FG-1000" />
+          </label>
+          <label>
+            <span>Components</span>
+            <textarea name="components" rows="5" placeholder="RM-STEEL-01,2&#10;RM-BOLT-04,8" required></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Save BOM</button>
+        </form>
+        <p class="form-note">Format each component as <code>SKU,quantity</code> on its own line.</p>
+      </article>
+
+      <article class="panel searchable-card" data-search="plan schedule shortages reservations due date">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Lane 3</p>
+            <h2>Run planning review</h2>
+          </div>
+          <span class="pill warning">Governed if exceptions appear</span>
+        </div>
+        <form id="planForm" class="workflow-form">
+          <label>
+            <span>Product ID</span>
+            <input name="productId" required placeholder="FG-1000" />
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input name="quantity" type="number" min="1" required placeholder="50" />
+          </label>
+          <label>
+            <span>Due date</span>
+            <input name="dueDate" type="date" />
+          </label>
+          <button class="btn btn-primary" type="submit">Run planning review</button>
+        </form>
+        <div class="result-panel" id="planningResult">
+          <p class="empty-state">Run a planning review to see reservations, shortages, and recommended execution posture.</p>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="marengo forecast demand confidence build pressure cross module">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Cross-module hook</p>
+            <h2>Load Marengo demand posture</h2>
+          </div>
+          <span class="pill">Forecast-aware planning</span>
+        </div>
+        <form id="forecastForm" class="workflow-form">
+          <label>
+            <span>Connected workspace</span>
+            <input id="forecastWorkspaceKey" name="workspaceKey" readonly />
+          </label>
+          <label>
+            <span>Connected organization</span>
+            <input id="forecastOrganizationName" name="organizationName" readonly />
+          </label>
+          <label>
+            <span>Product ID</span>
+            <input name="productId" required placeholder="FG-1000" />
+          </label>
+          <label>
+            <span>Recommended build quantity</span>
+            <input name="recommendedQty" type="number" min="0" required placeholder="80" />
+          </label>
+          <label>
+            <span>Demand window</span>
+            <input name="demandWindow" placeholder="Next 14 days" />
+          </label>
+          <label>
+            <span>Confidence</span>
+            <input name="confidence" type="number" min="0" max="1" step="0.01" placeholder="0.86" />
+          </label>
+          <label>
+            <span>Pressure label</span>
+            <select name="pressureLabel">
+              <option value="watch">Watch</option>
+              <option value="elevated">Elevated</option>
+              <option value="critical">Critical</option>
+            </select>
+          </label>
+          <label>
+            <span>Marengo summary</span>
+            <textarea name="summary" rows="4" placeholder="Forecast posture indicates elevated build demand tied to customer pipeline and timing pressure."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Save demand signal</button>
+        </form>
+        <p class="form-note">Marengo demand posture now saves against the signed-in Encompax workspace identity so repeat planning and later module upgrades stay attached to the same org record.</p>
+      </article>
+
+      <article class="panel searchable-card" data-search="agent chat governed seat model version planning assistant workspace">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Governed agent lane</p>
+            <h2>Fusion planner seat</h2>
+          </div>
+          <span class="pill" id="agentSeatPill">Advisory only</span>
+        </div>
+        <div class="result-panel" id="agentSeatSummary">
+          <p class="empty-state">The Fusion governed seat will load once workspace context is connected.</p>
+        </div>
+        <form id="agentIntentForm" class="workflow-form">
+          <label>
+            <span>Operator request</span>
+            <textarea name="message" rows="4" required placeholder="Summarize current shortage posture and tell me whether this workspace is safe to release new work."></textarea>
+          </label>
+          <label>
+            <span>Related product ID</span>
+            <input name="productId" placeholder="FG-1000" />
+          </label>
+          <label>
+            <span>Review pressure</span>
+            <select name="riskLevel">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Ask governed seat</button>
+        </form>
+        <div class="table-shell agent-transcript" id="agentTranscript">
+          <p class="empty-state">Operator and agent messages will appear here. This lane stays advisory until wider module workflows are proven.</p>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="create work order release execution schedule">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Lane 4</p>
+            <h2>Create work order</h2>
+          </div>
+          <span class="pill">Release controlled</span>
+        </div>
+        <form id="workOrderForm" class="workflow-form">
+          <label>
+            <span>Product ID</span>
+            <input name="productId" required placeholder="FG-1000" />
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input name="quantity" type="number" min="1" required placeholder="50" />
+          </label>
+          <label>
+            <span>Due date</span>
+            <input name="dueDate" type="date" />
+          </label>
+          <button class="btn btn-primary" type="submit">Create work order</button>
+        </form>
+        <p class="form-note">This creates execution posture. Later passes should add release approvals, labor assignment, and quality-linked hold logic.</p>
+      </article>
+    </section>
+
+    <section class="shell-container workflow-grid">
+      <article class="panel searchable-card" data-search="inventory summary stock position locations">
+        <p class="section-kicker">Inventory position</p>
+        <h2>Current inventory by SKU</h2>
+        <div class="table-shell" id="inventoryTable">
+          <p class="empty-state">Inventory summary will appear here after the desk loads.</p>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="reservations shortages demand commitments">
+        <p class="section-kicker">Reservation posture</p>
+        <h2>Open material commitments</h2>
+        <div class="table-shell" id="reservationTable">
+          <p class="empty-state">Reservation posture will appear here after a planning review creates holds.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="shell-container workflow-grid">
+      <article class="panel searchable-card" data-search="exceptions shortages governance queue review routing">
+        <p class="section-kicker">Governance queue</p>
+        <h2>Shortage and exception review desk</h2>
+        <div class="table-shell" id="governanceTable">
+          <p class="empty-state">Route a shortage or high-pressure plan into governance review to build the operator queue.</p>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="marengo signals forecast queue cross module">
+        <p class="section-kicker">Forecast posture</p>
+        <h2>Saved Marengo demand signals</h2>
+        <div class="table-shell" id="forecastTable">
+          <p class="empty-state">Saved cross-module demand signals will appear here after they are created.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="shell-container workflow-grid">
+      <article class="panel searchable-card" data-search="work orders execution queue due dates">
+        <p class="section-kicker">Execution queue</p>
+        <h2>Work-order posture</h2>
+        <div class="table-shell" id="workOrderTable">
+          <p class="empty-state">Work orders will appear here after operators create them.</p>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="boms structures product definitions">
+        <p class="section-kicker">BOM catalog</p>
+        <h2>Saved product structures</h2>
+        <div class="table-shell" id="bomTable">
+          <p class="empty-state">Saved BOM structures will appear here after they are created.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="module-footer">
+    <div class="shell-container footer-grid">
+      <div>
+        <p class="section-kicker">Fusion lane focus</p>
+        <h3>Material -> structure -> planning -> release</h3>
+        <p>Start with the controlled planning lane before widening into full ERP breadth.</p>
+      </div>
+      <div>
+        <p class="section-kicker">Primary links</p>
+        <div class="footer-link-list">
+          <a href="/">Fusion shell</a>
+          <a href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Workspace</a>
+          <a href="https://www.encompax.com/resources.html">Resources</a>
+          <a href="https://www.encompax.com/help.html">Help</a>
+        </div>
+      </div>
+      <div>
+        <p class="section-kicker">Support</p>
+        <div class="footer-link-list">
+          <a href="mailto:support@encompax.com">support@encompax.com</a>
+          <a href="mailto:billing@encompax.com">billing@encompax.com</a>
+          <a href="mailto:security@encompax.com">security@encompax.com</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script type="module" src="assets/pages/fusion-workflow.js?v=20260801-trk"></script>
+</body>
+</html>

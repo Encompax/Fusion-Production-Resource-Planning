@@ -8,3 +8,6 @@ coverage/
 .vscode/
 .idea/
 *.log
+.firebase/
+data/governance-cases.json
+data/test-governance.sqlite

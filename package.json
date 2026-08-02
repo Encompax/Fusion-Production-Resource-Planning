@@ -12,13 +12,21 @@
     "start": "node apps/api/server.js",
     "dev:api": "node apps/api/server.js",
     "dev:web": "node apps/web/server.js",
-    "build": "echo \"No build step configured yet.\""
+    "build": "echo \"No build step configured yet.\"",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "firebase-admin": "^14.2.0",
     "sqlite3": "^6.0.1",
-    "uuid": "^9.0.0"
+    "uuid": "^11.1.1"
+  },
+  "overrides": {
+    "gaxios": "^7.3.0",
+    "retry-request": "^9.0.0",
+    "tar": "^7.5.22",
+    "teeny-request": "^11.0.0"
   }
 }

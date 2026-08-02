@@ -1,0 +1,37 @@
+{
+  "hosting": {
+    "site": "encompax-fusion",
+    "public": "apps/web/public",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "**/node_modules/**",
+      "apps/api/**",
+      "services/**",
+      "packages/**",
+      "data/**",
+      "docs/**",
+      "tests/**",
+      "README.md",
+      "ROLLOUT_READINESS_AUDIT.md",
+      "FUSION_RELEASE_CHECKLIST.md"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "encompax-fusion-api",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/health",
+        "run": {
+          "serviceId": "encompax-fusion-api",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}
