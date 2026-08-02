@@ -1,30 +1,280 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fusion PRP</title>
-    <style>
-      body { font-family: Arial, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-      .container { max-width: 960px; margin: 0 auto; padding: 3rem 1.5rem; }
-      .card { background: #111827; border: 1px solid #334155; border-radius: 16px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
-      h1 { margin-top: 0; }
-      code { background: #1f2937; padding: 0.2rem 0.4rem; border-radius: 6px; }
-      ul { line-height: 1.6; }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="card">
-        <h1>Fusion Production Resource Planning</h1>
-        <p>An initial architecture for an MRP/ERP hybrid platform with an embedded governance-aware agent.</p>
-        <ul>
-          <li>Planning and production workflows</li>
-          <li>Inventory and procurement coordination</li>
-          <li>Agent-assisted governance collaboration</li>
-        </ul>
-        <p>API health check: <code>http://localhost:3001/health</code></p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion | Encompax Production Resource Planning</title>
+  <meta
+    name="description"
+    content="Fusion is the Encompax-governed production resource planning module for materials, reservations, work orders, scheduling posture, and future reviewed agent assistance."
+  />
+  <link rel="icon" href="https://www.encompax.com/assets/logo/favicon.ico" />
+  <link rel="shortcut icon" href="https://www.encompax.com/assets/logo/favicon.ico" />
+  <link rel="stylesheet" href="assets/css/fusion-launch.css?v=20260712-shell" />
+</head>
+<body>
+  <header class="federation-header">
+    <div class="shell-container header-row">
+      <div class="brand-cluster">
+        <a class="brand-lockup" href="https://www.encompax.com/" aria-label="Encompax public site">
+          <img
+            class="brand-logo"
+            src="https://www.encompax.com/assets/logo/encompax-logo-master.svg"
+            alt="Encompax logo"
+          />
+          <div>
+            <span class="brand-kicker">Encompax federation shell</span>
+            <strong>Encompax</strong>
+          </div>
+        </a>
+        <div class="module-identity">
+          <span class="module-eyebrow">Production planning module</span>
+          <strong>Fusion</strong>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <label class="shell-search" for="shellSearch">
+          <span class="shell-search-label">Search workflows, readiness, or support</span>
+          <input id="shellSearch" type="search" placeholder="Search Fusion surfaces" />
+        </label>
+        <nav class="utility-links" aria-label="Fusion utility navigation">
+          <a href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Workspace</a>
+          <a href="https://www.encompax.com/resources.html">Resources</a>
+          <a href="https://www.encompax.com/help.html">Help</a>
+          <span class="user-greeting" id="userGreeting">Hello, operator</span>
+        </nav>
       </div>
     </div>
-  </body>
+  </header>
+
+  <main class="shell-main">
+    <section class="hero shell-container">
+      <div class="hero-copy">
+        <p class="section-kicker">Fusion rollout preparation</p>
+        <h1>Plan materials, work orders, and production timing inside one governed module shell.</h1>
+        <p class="hero-body">
+          Fusion is the Encompax-governed production resource planning surface for inventory intake, material reservations,
+          BOM coordination, scheduling posture, and future reviewed agent assistance. This pass puts Fusion into the same
+          signed-in shell contract, support language, and rollout posture already used across SIL, Marengo, and Kardia.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="primaryLaunchLink" href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Open Encompax workspace</a>
+          <a class="btn btn-secondary" href="/workflow.html">Open operator workflow desk</a>
+          <a class="btn btn-secondary" href="https://www.encompax.com/help.html">Review support path</a>
+        </div>
+      </div>
+      <aside class="hero-status-card">
+        <p class="card-kicker">Rollout posture</p>
+        <h2 id="moduleStatusLabel">Staging prep</h2>
+        <ul class="status-list">
+          <li><span>Launch path</span><strong id="launchModeLabel">Workspace-routed release</strong></li>
+          <li><span>Support desk</span><strong id="supportDeskLabel">Encompax rollout and workspace desk</strong></li>
+          <li><span>Signed-in posture</span><strong id="signedInPostureLabel">Profile required</strong></li>
+          <li><span>Current URL</span><strong>fusion.encompax.io</strong></li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="shell-container strip-grid">
+      <article class="summary-card searchable-card" data-search="inventory intake materials stock receipts counts replenishment">
+        <p class="card-kicker">Inventory intake</p>
+        <h3>Bring material position into one planning surface</h3>
+        <p>Track incoming stock, on-hand availability, and replenishment posture before scheduling decisions drift into guesswork.</p>
+      </article>
+      <article class="summary-card searchable-card" data-search="reservations allocations shortages supply holds work orders">
+        <p class="card-kicker">Reservations</p>
+        <h3>Reserve supply against real work demand</h3>
+        <p>Keep allocations tied to actual work orders so shortages, over-commitment, and release pressure stay visible early.</p>
+      </article>
+      <article class="summary-card searchable-card" data-search="bom bill of materials components assembly routing production">
+        <p class="card-kicker">BOM coordination</p>
+        <h3>Connect component structure to execution timing</h3>
+        <p>Use BOM context to understand readiness before the floor or pick path starts consuming material.</p>
+      </article>
+      <article class="summary-card searchable-card" data-search="schedule labor timing production runs execution capacity">
+        <p class="card-kicker">Scheduling posture</p>
+        <h3>Move from material readiness into timed execution</h3>
+        <p>Shape production runs and picking activity with a clearer view of inventory pressure, due dates, and governed follow-up.</p>
+      </article>
+    </section>
+
+    <section class="shell-container access-panel">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Module access</p>
+            <h2 id="accessHeading">Sign in through Encompax before entering Fusion</h2>
+          </div>
+          <span class="pill" id="accessPill">Auth required</span>
+        </div>
+        <p id="accessBody">
+          Fusion uses the shared Encompax identity layer so planning access, support routing, rollout posture, and future
+          cross-module upgrades stay attached to one governed account instead of splintering by tool.
+        </p>
+        <div class="cta-row" id="accessActions">
+          <a class="btn btn-primary" href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Sign in to workspace</a>
+          <a class="btn btn-secondary" href="https://www.encompax.com/account.html?source=fusion-module&module=fusion&intent=create-account&plan=team&suite=mixed">Create Encompax account</a>
+        </div>
+      </article>
+
+      <article class="panel profile-panel hidden" id="profilePanel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Signed-in workspace identity</p>
+            <h2 id="profileName">Encompax operator</h2>
+          </div>
+          <span class="pill success" id="orgStatusPill">Workspace active</span>
+        </div>
+        <div class="profile-grid">
+          <div class="profile-item">
+            <span>Email</span>
+            <strong id="profileEmail">operator@company.com</strong>
+          </div>
+          <div class="profile-item">
+            <span>Organization</span>
+            <strong id="profileOrganization">Pending organization</strong>
+          </div>
+          <div class="profile-item">
+            <span>Module access</span>
+            <strong id="profileModuleAccess">Pending review</strong>
+          </div>
+          <div class="profile-item">
+            <span>Preferred workspace</span>
+            <strong id="profilePreferredModule">Fusion</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="shell-container workspace-grid">
+      <article class="panel searchable-card" data-search="next steps planning rollout workspace materials reservations scheduling">
+        <p class="section-kicker">Recommended next steps</p>
+        <h2>How Fusion should roll out safely</h2>
+        <div class="step-list" id="nextStepList">
+          <div class="step-card">
+            <strong>Start with one planning lane</strong>
+            <p>Launch inventory intake and reservation visibility first before widening into full execution or ERP-style coordination.</p>
+          </div>
+          <div class="step-card">
+            <strong>Keep work-order timing tied to real readiness</strong>
+            <p>Use material position and component structure to validate scheduling pressure before execution teams inherit bad assumptions.</p>
+          </div>
+          <div class="step-card">
+            <strong>Introduce agents in review mode only</strong>
+            <p>Let governed assistants summarize readiness and risks before any autonomous planning action is allowed.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="workflow desk receive materials bom planning work orders reservations">
+        <p class="section-kicker">Real workflow buildout</p>
+        <h2>Work the first production-planning lane now</h2>
+        <p>
+          Fusion now has a first operator desk for material receipt, BOM setup, planning review, and work-order posture.
+          Use it as the controlled starting lane before expanding into deeper ERP coverage.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/workflow.html">Open operator workflow desk</a>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="support billing security help faq privacy terms contact">
+        <p class="section-kicker">Support and status</p>
+        <h2>Use one support model before and after login</h2>
+        <div class="support-grid">
+          <div class="support-item">
+            <span>Support</span>
+            <strong id="supportEmailValue">support@encompax.com</strong>
+          </div>
+          <div class="support-item">
+            <span>Billing</span>
+            <strong id="billingEmailValue">billing@encompax.com</strong>
+          </div>
+          <div class="support-item">
+            <span>Security</span>
+            <strong id="securityEmailValue">security@encompax.com</strong>
+          </div>
+          <div class="support-item">
+            <span>Rollout desk</span>
+            <strong id="rolloutDeskValue">Encompax rollout and workspace desk</strong>
+          </div>
+        </div>
+        <div class="link-stack">
+          <a id="helpLink" href="https://www.encompax.com/help.html">Open help center</a>
+          <a id="faqLink" href="https://www.encompax.com/faq.html">Review FAQ</a>
+          <a id="privacyLink" href="https://www.encompax.com/privacy.html">Read privacy notice</a>
+          <a id="termsLink" href="https://www.encompax.com/terms.html">Read terms of use</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="shell-container workspace-grid">
+      <article class="panel searchable-card" data-search="package upgrade team enterprise manufacturing planning execution cross module readiness">
+        <p class="section-kicker">Package posture</p>
+        <h2>Stand up production planning first, then widen into multi-module operations</h2>
+        <div class="package-grid" id="packageGrid">
+          <div class="package-card">
+            <span class="package-label">Planning launch</span>
+            <strong>Inventory and reservation control</strong>
+            <p>Use Fusion as a governed planning surface before adding broader operational coordination or downstream agent lanes.</p>
+          </div>
+          <div class="package-card">
+            <span class="package-label">Cross-module expansion</span>
+            <strong>Planning linked to shipment or forecasting later</strong>
+            <p>As readiness improves, Fusion can connect into SIL execution pressure or Marengo forecasting posture without changing the account layer.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel searchable-card" data-search="future agents planner shortage risk materials schedule reservations">
+        <p class="section-kicker">Future governed agents</p>
+        <h2>Seed planning agents only after the workflow lanes are trusted</h2>
+        <div class="agent-grid">
+          <div class="agent-card">
+            <strong>Materials posture assistant</strong>
+            <p>Summarize shortages, over-allocations, and intake gaps without changing stock or reservations directly.</p>
+          </div>
+          <div class="agent-card">
+            <strong>Scheduling review assistant</strong>
+            <p>Highlight timing conflicts and readiness drift before planners release execution decisions downstream.</p>
+          </div>
+          <div class="agent-card">
+            <strong>Cross-module expansion guide</strong>
+            <p>Flag when planning connectivity is strong enough to justify shipment, forecasting, or finance upgrade paths.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="module-footer">
+    <div class="shell-container footer-grid">
+      <div>
+        <p class="section-kicker">Encompax federation</p>
+        <h3>Fusion Production Resource Planning</h3>
+        <p>Production planning inside an Encompax-governed operational module suite.</p>
+      </div>
+      <div>
+        <p class="section-kicker">Primary links</p>
+        <div class="footer-link-list">
+          <a href="https://www.encompax.com/">Public site</a>
+          <a href="https://www.encompax.com/workspace.html?intent=signin&module=fusion&plan=team&suite=mixed&source=fusion-module">Workspace</a>
+          <a href="https://www.encompax.com/resources.html">Resources</a>
+          <a href="https://www.encompax.com/help.html">Help</a>
+        </div>
+      </div>
+      <div>
+        <p class="section-kicker">Support</p>
+        <div class="footer-link-list">
+          <a id="footerSupportLink" href="mailto:support@encompax.com">support@encompax.com</a>
+          <a id="footerBillingLink" href="mailto:billing@encompax.com">billing@encompax.com</a>
+          <a id="footerSecurityLink" href="mailto:security@encompax.com">security@encompax.com</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/pages/fusion-launch.js?v=20260712-shell"></script>
+</body>
 </html>

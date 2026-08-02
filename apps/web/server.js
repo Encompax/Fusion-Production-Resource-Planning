@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { request: httpRequest } = require('http');
 
 const port = process.env.WEB_PORT || 3000;
 const publicDir = path.join(__dirname, 'public');
@@ -15,7 +16,34 @@ const mimeTypes = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = req.url === '/' ? '/index.html' : req.url;
+  if (req.url.startsWith('/api/')) {
+    const proxyReq = httpRequest(
+      {
+        hostname: 'localhost',
+        port: process.env.API_PORT || 3001,
+        path: req.url,
+        method: req.method,
+        headers: req.headers
+      },
+      (proxyRes) => {
+        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      }
+    );
+
+    req.pipe(proxyReq);
+    proxyReq.on('error', () => {
+      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        error: 'fusion_api_unavailable',
+        message: 'Fusion API is not reachable from the local web shell.'
+      }));
+    });
+    return;
+  }
+
+  const requestedPath = req.url.split('?')[0];
+  const urlPath = requestedPath === '/' ? '/index.html' : requestedPath;
   const filePath = path.join(publicDir, urlPath);
 
   fs.readFile(filePath, (err, data) => {
