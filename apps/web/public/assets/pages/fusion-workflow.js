@@ -20,6 +20,8 @@ const refreshDeskButton = document.getElementById('refreshDeskButton');
 const userGreeting = document.getElementById('userGreeting');
 const connectivityLabel = document.getElementById('connectivityLabel');
 const apiBaseLabel = document.getElementById('apiBaseLabel');
+const fusionViewNav = document.getElementById('fusionViewNav');
+const operatingModelLabel = document.getElementById('operatingModelLabel');
 
 const metricReceiptCount = document.getElementById('metricReceiptCount');
 const metricSkuCount = document.getElementById('metricSkuCount');
@@ -78,6 +80,7 @@ const state = {
   profile: null,
   agentSeat: null,
   transcript: [],
+  activeView: 'overview',
   identity: {
     signedIn: false,
     workspaceKey: params.get('workspaceKey') || 'guest-workspace',
@@ -170,6 +173,30 @@ function applyIdentityToShell() {
   if (forecastOrganizationInput) {
     forecastOrganizationInput.value = state.identity.organizationName;
   }
+  operatingModelLabel.textContent = `${state.identity.operatingModel || 'Unknown'} operation`;
+  document.querySelectorAll('[data-model-only]').forEach((element) => {
+    element.hidden = element.dataset.modelOnly !== state.identity.operatingModel;
+  });
+  activateView(state.activeView);
+}
+
+function activateView(requestedView) {
+  const manufacturingOnly = requestedView === 'production';
+  const view = manufacturingOnly && state.identity.operatingModel !== 'manufacturing' ? 'overview' : requestedView;
+  state.activeView = view;
+  document.querySelectorAll('.fusion-view').forEach((section) => { section.hidden = section.dataset.view !== view; });
+  document.querySelectorAll('.fusion-mixed-view').forEach((section) => {
+    let visible = false;
+    section.querySelectorAll(':scope > [data-view]').forEach((item) => {
+      const modelAllowed = !item.dataset.modelOnly || item.dataset.modelOnly === state.identity.operatingModel;
+      item.hidden = item.dataset.view !== view || !modelAllowed;
+      if (!item.hidden) visible = true;
+    });
+    section.hidden = !visible;
+  });
+  fusionViewNav?.querySelectorAll('[data-target-view]').forEach((button) => button.classList.toggle('active', button.dataset.targetView === view));
+  const url = new URL(window.location.href); url.hash = view; history.replaceState({}, '', url);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function setConnectivityState(stateLabel, details = '') {
@@ -1042,6 +1069,7 @@ handleFormSubmit(
       moduleKey: 'fusion',
       userId: state.identity.ownerUid || 'workspace-operator',
       provider: 'stub',
+      activeView: state.activeView,
       riskLevel: formData.get('riskLevel'),
       message: formData.get('message'),
       context: {
@@ -1089,4 +1117,10 @@ shellSearch?.addEventListener('input', (event) => {
   });
 });
 
+fusionViewNav?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-target-view]');
+  if (button) activateView(button.dataset.targetView);
+});
+
+state.activeView = window.location.hash.replace('#', '') || 'overview';
 if (await hydrateIdentity()) loadDashboard();

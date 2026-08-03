@@ -20,6 +20,7 @@ const DemandSignalsRepo = require('../../services/repo/demandSignals');
 const WarehouseRepo = require('../../services/repo/warehouse');
 const FulfillmentRepo = require('../../services/repo/fulfillment');
 const EncompaxGovernance = require('../../services/agent/encompaxGovernanceGateway');
+const { answerOperator } = require('./module-agent');
 
 const port = process.env.PORT || 3001;
 
@@ -177,7 +178,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Agent intent (stub)
+  // Governed Fusion assistant
   if (parsed.pathname === '/api/agent/seat' && req.method === 'GET') {
     const seat = await getAgentSeatSnapshot(scope, 'fusion', req.headers.authorization);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -188,30 +189,27 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === '/api/agent/intent' && req.method === 'POST') {
     const payload = await parseBody(req).catch(() => ({}));
     const moduleKey = 'fusion';
-    const riskLevel = String(payload.riskLevel || 'medium').toLowerCase();
-    const caseData = ['high', 'critical'].includes(riskLevel)
-      ? await EncompaxGovernance.publishCase({
-          title: 'Fusion assistant escalation',
-          category: 'module_agent_escalation',
-          riskLevel,
-          message: payload.message || '',
-          context: { ...(payload.context || {}), ...scope, moduleKey }
-        }, req.headers.authorization)
-      : null;
-    const providerReview = dispatchReview({
-      provider: 'stub',
-      riskLevel,
-      context: { ...(payload.context || {}), ...scope, moduleKey }
-    });
-    const seat = await getAgentSeatSnapshot(scope, moduleKey, req.headers.authorization);
+    const [seat, inventory, reservations, workOrders, demandSignals, receivingKeys, fulfillmentOrders] = await Promise.all([
+      getAgentSeatSnapshot(scope, moduleKey, req.headers.authorization), Inventory.summarizeBySku(scope.workspaceKey),
+      ReservationsRepo.listReservations(null, scope.workspaceKey), WorkOrdersRepo.listWorkOrders(scope.workspaceKey),
+      DemandSignalsRepo.listDemandSignals(scope.workspaceKey), WarehouseRepo.listTemporaryReceivingKeys(scope.workspaceKey),
+      FulfillmentRepo.listFulfillmentOrders(scope.workspaceKey)
+    ]);
+    const context = { orgScope:scope.workspaceKey, organizationName:scope.organizationName, operatingModel:scope.operatingModel,
+      activeView:String(payload.activeView||'overview'), selectedRecord:payload.context?.productId?{type:'product',id:String(payload.context.productId)}:null,
+      metrics:{inventorySkuCount:inventory.length,reservationCount:reservations.length,openWorkOrderCount:workOrders.filter(x=>x.status!=='executed').length,demandSignalCount:demandSignals.length,openReceivingKeyCount:receivingKeys.filter(x=>x.status==='open').length,openFulfillmentCount:fulfillmentOrders.filter(x=>!['completed','released'].includes(x.status)).length},
+      inventory:inventory.slice(0,25),reservations:reservations.slice(0,25),workOrders:scope.operatingModel==='manufacturing'?workOrders.slice(0,25):[],demandSignals:demandSignals.slice(0,25),receivingKeys:receivingKeys.slice(0,25),fulfillmentOrders:fulfillmentOrders.slice(0,25),humanApprovalRequired:true };
+    const result = await answerOperator({message:payload.message,context,uid:authContext.uid});
+    seat.modelVersion=result.model||'Manual fallback';
     const agentMessage = {
       role: 'agent',
       seatId: seat.seatId,
       seatLabel: seat.seatLabel,
       modelVersion: seat.modelVersion,
-      summary: providerReview.summary || seat.operatorSummary,
-      nextSteps: seat.recommendedActions,
-      governanceState: seat.governanceState
+      summary: result.response,
+      nextSteps: result.suggestedPrompts,
+      evidence: result.evidence,
+      governanceState: result.governanceStatus
     };
 
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -220,10 +218,11 @@ const server = http.createServer(async (req, res) => {
       intent: 'Governance-aware planning request received',
       seat,
       agentMessage,
-      governanceCase: caseData,
-      providerReview,
-      providerStatus: getProviderStatus('stub'),
-      nextSteps: ['review demand', 'check inventory', 'prepare recommendation']
+      governanceCase: null,
+      providerReview: result,
+      providerStatus: {provider:result.provider,model:result.model,mode:result.provider==='OPENAI'?'live':'fallback'},
+      actionDraft: result.actionDraft,
+      nextSteps: result.suggestedPrompts
     }));
     return;
   }

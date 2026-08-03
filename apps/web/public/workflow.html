@@ -50,8 +50,10 @@
     </div>
   </header>
 
+  <aside class="fusion-sidebar" aria-label="Fusion operations"><div class="sidebar-brand"><strong>Fusion</strong><span id="operatingModelLabel">Operating model</span></div><nav id="fusionViewNav"><button type="button" data-target-view="overview" class="active">Overview</button><button type="button" data-target-view="receiving">Receiving</button><button type="button" data-target-view="inventory">Inventory</button><button type="button" data-target-view="fulfillment">Fulfillment</button><button type="button" data-target-view="production" data-model-only="manufacturing">Production</button><button type="button" data-target-view="planning">Planning</button><button type="button" data-target-view="governed">Governed releases</button><button type="button" data-target-view="assistant">Assistant</button></nav></aside>
+
   <main class="shell-main">
-    <section class="hero shell-container workflow-hero">
+    <section class="hero shell-container workflow-hero fusion-view" data-view="overview">
       <div class="hero-copy">
         <p class="section-kicker">Operator workflow desk</p>
         <h1>Receive material, define structure, plan demand, and control release from one governed production desk.</h1>
@@ -76,7 +78,7 @@
       </aside>
     </section>
 
-    <section class="shell-container metrics-grid">
+    <section class="shell-container metrics-grid fusion-view" data-view="overview">
       <article class="metric-card searchable-card" data-search="inventory receipts stock units">
         <span class="metric-label">Inventory receipts</span>
         <strong id="metricReceiptCount">0</strong>
@@ -104,7 +106,7 @@
       </article>
     </section>
 
-    <section class="shell-container warehouse-controls" aria-labelledby="warehouseControlHeading">
+    <section class="shell-container warehouse-controls fusion-view" data-view="receiving" aria-labelledby="warehouseControlHeading">
       <div class="section-heading-row">
         <div>
           <p class="section-kicker">Warehouse control</p>
@@ -172,7 +174,7 @@
       </div>
     </section>
 
-    <section class="shell-container fulfillment-controls" aria-labelledby="fulfillmentHeading">
+    <section class="shell-container fulfillment-controls fusion-view" data-view="fulfillment" aria-labelledby="fulfillmentHeading">
       <div class="section-heading-row">
         <div><p class="section-kicker">Order fulfillment</p><h2 id="fulfillmentHeading">Weight-ranked pallet building</h2></div>
         <span class="pill warning" id="hvOrderCount">0 HV checks pending</span>
@@ -204,8 +206,8 @@
       </article>
     </section>
 
-    <section class="shell-container workflow-grid">
-      <article class="panel searchable-card" data-search="receive material inventory intake receipts">
+    <section class="shell-container workflow-grid fusion-mixed-view">
+      <article class="panel searchable-card" data-view="receiving" data-search="receive material inventory intake receipts">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Lane 1</p>
@@ -231,7 +233,7 @@
         <p class="form-note">Use this lane for controlled receipt logging before inventory is reserved against actual demand.</p>
       </article>
 
-      <article class="panel searchable-card" data-search="bom bill of materials product structure components">
+      <article class="panel searchable-card" data-view="production" data-model-only="manufacturing" data-search="bom bill of materials product structure components">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Lane 2</p>
@@ -253,7 +255,7 @@
         <p class="form-note">Format each component as <code>SKU,quantity</code> on its own line.</p>
       </article>
 
-      <article class="panel searchable-card" data-search="plan schedule shortages reservations due date">
+      <article class="panel searchable-card" data-view="planning" data-search="plan schedule shortages reservations due date">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Lane 3</p>
@@ -281,7 +283,7 @@
         </div>
       </article>
 
-      <article class="panel searchable-card" data-search="marengo forecast demand confidence build pressure cross module">
+      <article class="panel searchable-card" data-view="planning" data-search="marengo forecast demand confidence build pressure cross module">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Cross-module hook</p>
@@ -331,7 +333,7 @@
         <p class="form-note">Marengo demand posture now saves against the signed-in Encompax workspace identity so repeat planning and later module upgrades stay attached to the same org record.</p>
       </article>
 
-      <article class="panel searchable-card" data-search="agent chat governed seat model version planning assistant workspace">
+      <article class="panel searchable-card assistant-workspace" data-view="assistant" data-search="agent chat governed seat model version planning assistant workspace">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Governed agent lane</p>
@@ -366,7 +368,7 @@
         </div>
       </article>
 
-      <article class="panel searchable-card" data-search="create work order release execution schedule">
+      <article class="panel searchable-card" data-view="production" data-model-only="manufacturing" data-search="create work order release execution schedule">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Lane 4</p>
@@ -393,8 +395,8 @@
       </article>
     </section>
 
-    <section class="shell-container workflow-grid">
-      <article class="panel searchable-card" data-search="inventory summary stock position locations">
+    <section class="shell-container workflow-grid fusion-mixed-view">
+      <article class="panel searchable-card" data-view="inventory" data-search="inventory summary stock position locations">
         <p class="section-kicker">Inventory position</p>
         <h2>Current inventory by SKU</h2>
         <div class="table-shell" id="inventoryTable">
@@ -402,7 +404,7 @@
         </div>
       </article>
 
-      <article class="panel searchable-card" data-search="reservations shortages demand commitments">
+      <article class="panel searchable-card" data-view="inventory" data-search="reservations shortages demand commitments">
         <p class="section-kicker">Reservation posture</p>
         <h2>Open material commitments</h2>
         <div class="table-shell" id="reservationTable">
@@ -411,8 +413,8 @@
       </article>
     </section>
 
-    <section class="shell-container workflow-grid">
-      <article class="panel searchable-card" data-search="exceptions shortages governance queue review routing">
+    <section class="shell-container workflow-grid fusion-mixed-view">
+      <article class="panel searchable-card" data-view="governed" data-search="exceptions shortages governance queue review routing">
         <p class="section-kicker">Governance queue</p>
         <h2>Shortage and exception review desk</h2>
         <div class="table-shell" id="governanceTable">
@@ -420,7 +422,7 @@
         </div>
       </article>
 
-      <article class="panel searchable-card" data-search="marengo signals forecast queue cross module">
+      <article class="panel searchable-card" data-view="planning" data-search="marengo signals forecast queue cross module">
         <p class="section-kicker">Forecast posture</p>
         <h2>Saved Marengo demand signals</h2>
         <div class="table-shell" id="forecastTable">
@@ -429,8 +431,8 @@
       </article>
     </section>
 
-    <section class="shell-container workflow-grid">
-      <article class="panel searchable-card" data-search="work orders execution queue due dates">
+    <section class="shell-container workflow-grid fusion-mixed-view">
+      <article class="panel searchable-card" data-view="production" data-model-only="manufacturing" data-search="work orders execution queue due dates">
         <p class="section-kicker">Execution queue</p>
         <h2>Work-order posture</h2>
         <div class="table-shell" id="workOrderTable">
@@ -438,7 +440,7 @@
         </div>
       </article>
 
-      <article class="panel searchable-card" data-search="boms structures product definitions">
+      <article class="panel searchable-card" data-view="production" data-model-only="manufacturing" data-search="boms structures product definitions">
         <p class="section-kicker">BOM catalog</p>
         <h2>Saved product structures</h2>
         <div class="table-shell" id="bomTable">
@@ -476,6 +478,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-  <script type="module" src="assets/pages/fusion-workflow.js?v=20260801-trk"></script>
+  <script type="module" src="assets/pages/fusion-workflow.js?v=20260802-agent-shell"></script>
 </body>
 </html>
